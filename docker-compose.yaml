@@ -1,0 +1,28 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: muchtodo-mongo
+    restart: always
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo-data:/data/db
+
+  backend:
+    build: .
+    container_name: muchtodo-backend
+    restart: always
+    ports:
+      - "8080:8080"
+    # WE ARE HARD-CODING THIS TO FORCE IT TO WORK
+    environment:
+      - MONGO_URI=mongodb://muchtodo-mongo:27017
+      - DB_NAME=muchtodo
+      - PORT=8080
+      - JWT_SECRET_KEY=secret123
+      - LOG_LEVEL=DEBUG
+    depends_on:
+      - mongo
+
+volumes:
+  mongo-data:
